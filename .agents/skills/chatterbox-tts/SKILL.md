@@ -6,7 +6,9 @@ description: Generate free local narration and cloned-voice speech with Chatterb
 # Chatterbox TTS
 
 Runs on the user's machine through `chatterbox_tts`. No API key and no per-use cost.
-Setup is in `docs/PROVIDERS.md` (Chatterbox).
+Setup is `scripts/setup_chatterbox.py`; details are in `docs/PROVIDERS.md` (Chatterbox).
+Inside OpenMontage productions use the tool below, not the `chatterbox` MCP server, which is
+for other projects.
 
 ## Models
 

@@ -1359,6 +1359,14 @@ piper --download-dir ~/.piper/models --model en_US-lessac-medium
 
 #### Setup
 
+**Recommended:** with Python 3.11 and FFmpeg installed, run the setup script from the OpenMontage folder. It picks the right PyTorch build for your GPU, connects Chatterbox to Claude (see below), and speaks a test line.
+
+```powershell
+py -3.11 scripts/setup_chatterbox.py
+```
+
+On macOS or Linux, use `python3.11 scripts/setup_chatterbox.py`. The rest of this section is the manual equivalent.
+
 Chatterbox pins exact `torch` and `transformers` versions, so install it in its own environment, not in OpenMontage's. Python 3.11 is the version upstream tests with. OpenMontage finds `~/.chatterbox/venv` automatically.
 
 **macOS / Linux**
@@ -1385,6 +1393,19 @@ The first run downloads several GB of weights from Hugging Face for each model u
 #### Clone your voice
 
 Record 10–20 seconds of clean speech in each language and save the files as `~/.chatterbox/voices/<name>.en.wav` and `~/.chatterbox/voices/<name>.ar.wav` (`.m4a`, `.mp3`, `.flac`, and `.ogg` also work). Then ask for narration in the voice `<name>`. Clone only voices you have permission to use.
+
+#### Use it from Claude in any project
+
+`scripts/setup_chatterbox.py` registers a local MCP server (`scripts/chatterbox_mcp.py`) with the tools `generate_speech`, `get_speech`, and `list_voices`. Keep the OpenMontage folder where it is; if you move it, run the setup again.
+
+| Where you use Claude | Works? |
+|---|---|
+| Claude Code on that computer, any folder | Yes |
+| Claude desktop app on that computer | Yes, after fully quitting and reopening it |
+| Phone or browser, in a Remote Control session running on that computer | Yes, while the computer is on |
+| Cloud sessions and ordinary claude.ai chats | No; they cannot reach a local server |
+
+Audio is saved in the `Chatterbox` folder in your home folder unless you name another path.
 
 All output carries Resemble AI's inaudible PerTh watermark.
 
