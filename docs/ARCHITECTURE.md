@@ -527,6 +527,7 @@ tests/
 - Node.js (Remotion composer; Node >= 22 for HyperFrames via `npx hyperframes`)
 - GPU + CUDA (for local video/image generation)
 - Piper (offline TTS)
+- Chatterbox (local voice cloning; installed in its own venv)
 - ManimCE (math animations)
 - Mermaid CLI (diagram generation)
 

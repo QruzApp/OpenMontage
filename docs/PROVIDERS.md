@@ -1349,6 +1349,70 @@ piper --download-dir ~/.piper/models --model en_US-lessac-medium
 
 ---
 
+### Chatterbox — Local Voice Cloning
+
+> **Clone a voice on your own GPU, free.** Resemble AI's open-source models: 23 languages, including Arabic and English. Your recordings and scripts stay on your machine.
+
+**Tool:** `chatterbox_tts`
+**Runtime:** GPU recommended (NVIDIA or Apple Silicon). CPU works but is slow.
+**Env vars:** None required. `CHATTERBOX_PYTHON` and `CHATTERBOX_VOICES_DIR` override the default locations.
+
+#### Setup
+
+**Recommended:** with Python 3.11 and FFmpeg installed, run the setup script from the OpenMontage folder. It picks the right PyTorch build for your GPU, connects Chatterbox to Claude (see below), and speaks a test line.
+
+```powershell
+py -3.11 scripts/setup_chatterbox.py
+```
+
+On macOS or Linux, use `python3.11 scripts/setup_chatterbox.py`. The rest of this section is the manual equivalent.
+
+Chatterbox pins exact `torch` and `transformers` versions, so install it in its own environment, not in OpenMontage's. Python 3.11 is the version upstream tests with. OpenMontage finds `~/.chatterbox/venv` automatically.
+
+**macOS / Linux**
+
+```bash
+python3.11 -m venv ~/.chatterbox/venv
+~/.chatterbox/venv/bin/python -m pip install chatterbox-tts "setuptools<81"
+```
+
+**Windows (PowerShell)** — the default PyTorch package for Windows has no GPU support, so install the CUDA build first:
+
+```powershell
+py -3.11 -m venv $HOME\.chatterbox\venv
+& $HOME\.chatterbox\venv\Scripts\python.exe -m pip install torch==2.6.0 torchaudio==2.6.0 --index-url https://download.pytorch.org/whl/cu124
+& $HOME\.chatterbox\venv\Scripts\python.exe -m pip install chatterbox-tts "setuptools<81"
+```
+
+`setuptools<81` is needed: newer versions removed a module that Chatterbox's watermarker imports.
+
+**RTX 50-series:** PyTorch 2.6 predates these cards. After the steps above, upgrade `torch` and `torchaudio` in the same environment to 2.7 or later from the `cu128` index. That overrides Chatterbox's version pin and has not been tested here.
+
+The first run downloads several GB of weights from Hugging Face for each model used. After that it works offline.
+
+#### Clone your voice
+
+Record 10–20 seconds of clean speech in each language and save the files as `~/.chatterbox/voices/<name>.en.wav` and `~/.chatterbox/voices/<name>.ar.wav` (`.m4a`, `.mp3`, `.flac`, and `.ogg` also work). Then ask for narration in the voice `<name>`. Clone only voices you have permission to use.
+
+#### Use it from Claude in any project
+
+`scripts/setup_chatterbox.py` registers a local MCP server (`scripts/chatterbox_mcp.py`) with the tools `generate_speech`, `get_speech`, and `list_voices`. Keep the OpenMontage folder where it is; if you move it, run the setup again.
+
+| Where you use Claude | Works? |
+|---|---|
+| Claude Code on that computer, any folder | Yes |
+| Claude desktop app on that computer | Yes, after fully quitting and reopening it |
+| Phone or browser, in a Remote Control session running on that computer | Yes, while the computer is on |
+| Cloud sessions and ordinary claude.ai chats | No; they cannot reach a local server |
+
+Audio is saved in the `Chatterbox` folder in your home folder unless you name another path.
+
+All output carries Resemble AI's inaudible PerTh watermark.
+
+**Cost:** Free. Always local.
+
+---
+
 ### ComfyUI Video — Local Workflows and Hosted Partner Nodes
 
 **Tool:** `comfyui_video`
@@ -1560,6 +1624,7 @@ These tools require only FFmpeg or Python packages — no GPU, no API key.
 | **Pexels** | `PEXELS_API_KEY` | `pexels_image`, `pexels_video` | Free |
 | **Pixabay** | `PIXABAY_API_KEY` | `pixabay_image`, `pixabay_video` | Free |
 | **Piper** | — (install only) | `piper_tts` | Free |
+| **Chatterbox** | — (install only) | `chatterbox_tts` | Free (GPU recommended) |
 | **Azure AI Speech** | `AZURE_SPEECH_KEY` + `AZURE_SPEECH_REGION` | `azure_stt`, `azure_tts` | Free tier + paid |
 | **Google** | `GOOGLE_API_KEY` (or `GEMINI_API_KEY`) | `google_tts`, `google_imagen`, `google_music`, `gemini_omni_video`, `veo_video` | Free tier (TTS) + paid |
 | **ElevenLabs** | `ELEVENLABS_API_KEY` | `elevenlabs_tts`, `music_gen` | Free tier + paid |
@@ -1592,7 +1657,7 @@ How many providers cover each capability:
 |-----------|----------------|-----------------|--------------|
 | **Image Generation** | FLUX, Kling Official, Grok, Google Imagen, GPT Image 2, Recraft | Local Diffusion | Pexels, Pixabay (stock) |
 | **Video Generation** | Grok, Kling Official, fal.ai, Seedance via Volcengine Ark, Runway, Veo, Gemini Omni, Higgsfield, MiniMax, Pika H3 Flex, HeyGen, Tencent Hunyuan, ComfyUI Partner Nodes | WAN, Hunyuan, CogVideo, LTX, ComfyUI WAN, ComfyUI MiniMax H3 | Pexels, Pixabay (stock) |
-| **Text-to-Speech** | Azure AI Speech, ElevenLabs, fish.audio, Google TTS, Kling Official, OpenAI | Piper | Piper, Google free tier, ElevenLabs free tier, Azure free tier, fish.audio s2.1-pro-free |
+| **Text-to-Speech** | Azure AI Speech, ElevenLabs, fish.audio, Google TTS, Kling Official, OpenAI | Piper, Chatterbox | Piper, Chatterbox, Google free tier, ElevenLabs free tier, Azure free tier, fish.audio s2.1-pro-free |
 | **Music Generation** | ElevenLabs, Suno, Google Lyria | — | ElevenLabs free tier |
 | **Post-Production** | — | FFmpeg (compose, stitch, trim, mix, enhance, grade) | All free |
 | **Analysis** | — | WhisperX, Scene Detect, Frame Sampler, CLIP/BLIP-2 | All free |
